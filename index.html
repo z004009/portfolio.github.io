@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Providence City FY2027 — Data Portfolio</title>
+
+<!-- Barlow font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     EDIT ME: colors and the two font sizes live here
+     ============================================================ */
+  :root {
+    --ink: #1b2530;        /* headings */
+    --ink-soft: #55636f;   /* body + subtitle */
+    --accent: #2e5f73;     /* subtitle / eyebrow accent */
+    --bg: #ffffff;
+    --gray: #f5f5f5;
+    --nav-height: 72px;
+
+    --size-heading: 1.9rem; /* one heading size, used everywhere */
+    --size-body: 1.05rem;   /* one body size, used everywhere */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  /* ---------- Deck structure ---------- */
+  .deck {
+    height: calc(100% - var(--nav-height));
+    overflow: hidden;
+  }
+
+  .track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track { transition: none; }
+  }
+
+  .slide {
+    min-width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+  }
+
+  /* Flourish slides get gray; image + intro slides stay white */
+  .slide:has(.flourish-frame) { background: var(--gray); }
+
+  /* ================= CONTENT SLIDE LAYOUT =================
+     Left half: title (top) + visual (below).
+     Right half: subtitle + body, vertically centered.
+  ========================================================= */
+  .half {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* All content slides: visual half ~70%, text half ~30% */
+  .half.left { width: 70%; }
+  .half.right { width: 30%; }
+
+  /* LEFT: title on top, visual filling the rest */
+  .half.left {
+    padding: 6vh 1.5vw 6vh 5vw;
+  }
+
+  .slide-title {
+    font-weight: 700;
+    font-size: var(--size-heading);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 3vh;
+  }
+
+  .visual-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  /* RIGHT: subtitle + text, centered vertically, left aligned */
+  .half.right {
+    padding: 6vh 5vw 6vh 1.5vw;
+    justify-content: center;
+  }
+
+  .subtitle {
+    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .body-text p {
+    font-size: var(--size-body);
+    line-height: 1.65;
+    color: var(--ink-soft);
+    max-width: 46ch;
+  }
+
+  .body-text p + p { margin-top: 1rem; }
+
+  /* ---------- Flourish embeds (float, no container) ---------- */
+  .flourish-frame {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    border: none;
+    background: transparent;
+  }
+
+  /* ---------- Image slides ---------- */
+  .image-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2vh;
+    width: 100%;
+    height: 100%;
+  }
+
+  .image-stack img {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #e9edf0; /* shows if image is missing */
+  }
+
+  /* ================= INTRO SLIDE ================= */
+  .intro {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 5vw;
+  }
+
+  .intro .subtitle { margin-bottom: 1.25rem; }
+
+  .intro-title {
+    font-weight: 700;
+    font-size: var(--size-heading);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 1.5rem;
+    max-width: 20ch;
+  }
+
+  .intro .body-text p { max-width: 60ch; }
+
+  /* ---------- Bottom navigation bar ---------- */
+  nav {
+    height: var(--nav-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6vw;
+    background: #ffffff;
+    transition: background 0.45s ease;
+  }
+
+  .nav-title {
+    font-family: 'Barlow Semi Condensed', sans-serif;
+    font-weight: 500;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .counter {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    min-width: 3.5ch;
+    text-align: center;
+  }
+
+  .arrow {
+    border: none;
+    background: none;
+    padding: 0.4rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    color: #b7bec4;
+    transition: color 0.15s;
+  }
+
+  .arrow svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .arrow:hover { color: var(--ink); }
+  .arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .arrow:disabled { opacity: 0.3; cursor: default; }
+
+  /* ---------- Mobile: stack vertically ---------- */
+  @media (max-width: 640px) {
+    .slide { flex-direction: column; }
+    .half { width: 100%; }
+
+    .half.left {
+      order: -1;
+      height: 50%;
+      padding: 4vh 6vw 2vh;
+    }
+    .slide-title { margin-bottom: 2vh; }
+
+    .half.right {
+      height: 50%;
+      padding: 2vh 6vw 4vh;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+
+    .intro { padding: 0 6vw; }
+
+    nav { padding: 0 6vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+  <div class="track" id="track">
+
+    <!-- ================= SLIDE 1 — INTRO ================= -->
+    <section class="slide">
+      <div class="intro">
+        <div class="subtitle">Providence City · Utah</div>
+        <h1 class="intro-title">FY2027 Budget &amp; Infrastructure Portfolio</h1>
+        <div class="body-text">
+          <p>Dear Mayor, City Council Members, and Residents of Providence,</p>
+          <p>I am pleased to present the budget for Providence City for the Fiscal Year 2026-2027. This budget is scheduled for a public hearing on May 20th, with final adoption set for June 17th, and will be effective from July 1st, 2026, through June 30th, 2027. In accordance with state guidelines, this budget is balanced, ensuring that revenues and expenditures align appropriately.</p>
+          <p>The development of this budget has been a comprehensive process, involving close collaboration with city staff, discussions with the Mayor, City Council, and alignment with Providence City's Master Plans, including the Capital Improvement Plans (CIP). Each department’s needs and potential improvements have been carefully assessed, and the strategies for addressing key community priorities are reflected in the proposed budget.</p>
+          <p>Use the arrows below to move through each section. Every page pairs an interactive chart or project imagery with a short explanation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CONTENT SLIDE TEMPLATE
+         Left half: title on top, visual below.
+         Right half: subtitle + body text.
+         For a Flourish slide, put an <iframe class="flourish-frame">
+         in .visual-area. For images, put an .image-stack instead.
+    ========================================================= -->
+    <section class="slide">
+      <div class="half left">
+        <h2 class="slide-title">Our Strategic Goals</h2>
+        <div class="visual-area">
+          <div class="image-stack">
+            <img src="a.jpg" alt="Capital improvement project site">
+            <img src="b.jpg" alt="Road reconstruction in Providence">
+          </div>
+        </div>
+      </div>
+      <div class="half right">
+        <div class="subtitle">What We Aim To Do</div>
+        <div class="body-text">
+          <p>Providence City aims to achieve sustainable, strategic growth that focuses on the community, environment, and economy. This vision is guided by six key initiatives outlined in the city's General Plan. These initiatives provide a comprehensive framework for future development, ensuring long-term success, community engagement, and environmental responsibility.</p>
+          <p>These goals were derived through a comprehensive process that involved input from community members. local stakeholders, and city staff.  The city’s General Plan, which was updated with public input and expert guidance, forms the foundation for these goals. Regular consultations with the Mayor, City Council, Planning Commission, and residents have ensured that the goals reflect the community’s priorities and long-term vision for growth and development.</p>
+          <p><a href="https://www.providencecity.com/media/51">See our General Plan Here</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="intro">
+        <div class="subtitle">Providence City · Utah</div>
+        <h1 class="intro-title">Accomplishments from FY25 &amp; FY26 </h1>
+        <div class="body-text">
+          <p>Providence City has made significant strides this year in improving infrastructure, community engagement, and public services. Notable accomplishments include:
+	<p><b>Waste Management:</b> Providence City celebrated two year successfully managing its own garbage collection, ensuring reliable service and cost control.  We have extended our contract with Clean Slate for another three years. 
+<b>Fiber Network:</b> The community-owned fiber network is performing well, covering its costs, and providing high-speed internet access to residents.  We added our first customers with 10G speeds. 
+<b>Water Meter Upgrade:</b> The upgrade to tower-reading water meters allows for real-time data collection, improving leak detection and water system management.
+<b>New Vac Truck:</b> A new vacuum truck has bolstered the city’s ability to maintain clean streets and efficient stormwater management.
+<b>Sewer Lift Station:</b> Construction of a new sewer lift station on the west side of the highway has completed, supporting growth in this area.
+Providence City also proudly maintained no property tax increases for the fifth consecutive year, demonstrating a commitment to fiscal responsibility and sustainable growth.
+</p>
+      </div>
+    </section>
+    
+    <section class="slide">
+      <div class="half left">
+        <h2 class="slide-title">Where the Budget Goes</h2>
+        <div class="visual-area">
+          <iframe class="flourish-frame"
+                  src="https://flo.uri.sh/visualisation/29559207/embed"
+                  title="FY2027 Budget Overview"
+                  sandbox="allow-same-origin allow-forms allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe>
+        </div>
+      </div>
+      <div class="half right">
+        <div class="subtitle">FY2027 Budget</div>
+        <div class="body-text">
+          <p>Capital expenditures are defined as expenditures for acquiring or upgrading physical assets, including property, equipment, and infrastructure that provide long-term benefits. These expenditures involve assets that are expected to have a useful life of more than one year and are intended to improve the City’s infrastructure and public services. Capital expenditures typically include land acquisition, major construction projects, significant equipment purchases, and upgrades to existing facilities.</p>
+          <p><b>Total Capital Expenditures for the Budget Year</b>
+          For the fiscal year 2026-2027, the total amount allocated for capital expenditures across all projects is $5.3 million. The sources of funding for these expenditures include:
+          </p>
+          <p><b>General Fund:</b> $1.9 million for various public works and recreational infrastructure projects.
+             <b>Enterprise Funds (Water, Sewer, and Fiber): </b> $3.5 million to fund water system upgrades, sewer system improvements, and fiber network expansion. 
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 3 — Images ================= -->
+    <section class="slide">
+      <div class="half left">
+        <h2 class="slide-title">Building for the Next Decade</h2>
+        <div class="visual-area">
+          <div class="image-stack">
+            <img src="e.jpg" alt="Capital improvement project site">
+            <img src="fb.jpg" alt="Road reconstruction in Providence">
+          </div>
+        </div>
+      </div>
+      <div class="half right">
+        <div class="subtitle">Process for Identifying Funded Projects</div>
+        <div class="body-text">
+          <p>Capital projects are identified through a comprehensive planning process that includes input from city staff, community stakeholders, Mayor and the City Council. The projects are evaluated based on several criteria</p>
+          <p>	<b>Community Need:</b> Projects that address immediate service gaps, safety concerns, or capacity issues are prioritized.
+              <b>Strategic Alignment:</b> Projects that align with the City’s strategic goals, as outlined in the General Plan and related Master Plans, are given preference.
+              <b>Cost-Benefit Analysis:</b> Projects are assessed for their long-term benefits, including improved service delivery, economic impact, and sustainability.
+              <b>Availability of Funding: </b>Projects are selected based on the availability of funding sources, including grants, bonds, or earmarked reserves.
+          </p>
+          <p>Providence City’s capital improvement plan for the upcoming fiscal year is focused on enhancing the City's infrastructure, improving public spaces, and ensuring long-term sustainability. The long-term planning and funding of these projects ensure that Providence City is well-positioned to support future growth and continue providing high-quality services to its residents.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 4 — Flourish ================= -->
+    <section class="slide">
+      <div class="half left">
+        <h2 class="slide-title">Expanding Citywide Fiber</h2>
+        <div class="visual-area">
+          <iframe class="flourish-frame"
+                  src="https://flo.uri.sh/visualisation/29561330/embed"
+                  title="Fiber network expansion map"
+                  sandbox="allow-same-origin allow-forms allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe>
+        </div>
+      </div>
+      <div class="half right">
+        <div class="subtitle">Fiber Network</div>
+        <div class="body-text">
+          <p>The fiber network expansion brings high-speed connectivity to every neighborhood. This map tracks build-out phases, completed segments, and the areas scheduled next.</p>
+          <p>One of the most transformative accomplishments has been the establishment of the city-owned symmetrical fiber network, with ten different providers. Providing fast and reliable internet service to over 73% of residents has improved connectivity and positioned Providence as a leader in technological infrastructure in the region, allowing for live-feed cameras and enhanced security tracking. Additionally, our ability to connect water and sewer utility monitoring through this fiber network has significantly enhanced the efficiency and reliability of utility services.</p>
+          <p>This loan was taken to finance the development of the City’s fiber optic network, which provides high-speed broadband service to residents and businesses. The purpose of this debt is to ensure that the city and citizens remains competitive in terms of technological infrastructure, which supports economic development, education, and quality of life for residents.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 5 — Flourish ================= -->
+    <section class="slide">
+      <div class="half left">
+        <h2 class="slide-title">Revenue Allocation and Disbursion</h2>
+        <div class="visual-area">
+          <iframe class="flourish-frame"
+                  src="https://flo.uri.sh/visualisation/29562110/embed"
+                  title="Revenue sources"
+                  sandbox="allow-same-origin allow-forms allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe>
+        </div>
+      </div>
+      <div class="half right">
+        <div class="subtitle">Revenue</div>
+        <div class="body-text">
+          <p>Property tax, sales tax, utility fees, and intergovernmental transfers each play a distinct role in funding city services. This breakdown shows the composition of FY2027 revenue.</p>
+          <p>Revenue Trends
+<b>Property Taxes :</b> There will be no increase in property taxes for the upcoming year. The property tax rate remains stable, with increased revenues anticipated through new  development and property value growth.
+<b>Sales Tax:</b> Sales tax revenues are projected to increase modestly this fiscal year due to expected growth in retail, particularly with the new Chick-Fil-A having recently opened. Additionally, population growth is contributing to an increase in sales tax. There are also some demands from the surrounding community for sales tax revenue. As a significant part of the city's revenue stream, sales tax is essential for funding services and infrastructure projects. The city will continue to monitor trends to ensure sustainable economic growth and optimize revenue allocation. 
+<b>Grants and External Funding:</b> Providence City will continue to pursue various state and federal grants, with several capital projects funded through these external sources, including the expansion of recreational facilities and water infrastructure.
+</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 6 — Images ================= -->
+    <section class="slide">
+      <div class="half left">
+        <h2 class="slide-title">Investing in Public Spaces</h2>
+        <div class="visual-area">
+          <div class="image-stack">
+            <img src="c.jpg" alt="Providence City park">
+            <img src="d.jpg" alt="Trail improvements">
+          </div>
+        </div>
+      </div>
+      <div class="half right">
+        <div class="subtitle">Parks &amp; Recreation</div>
+        <div class="body-text">
+          <p>Parks and Recreation is an area of enhanced focus in the FY2027 budget, with more resources allocated to new-park development and the upgrade of existing facilities. The flagship investment is Grandview Park, a significant one-time capital expenditure that funds a new pavilion, parking lot, restrooms, and playground, alongside the park's land purchase and development. Hillcrest Park will also see improvements, including a pavilion, sport court, playground, and restroom facilities. Of the city's $5.3 million in total capital expenditures, these recreational projects are funded through the General Fund's $1.9 million allocation for public works and recreational infrastructure, financed by a combination of general revenues, grants, and bonds.</p>
+          <p>Responsibility for parks is shared between the Public Works Department, which maintains and develops the city's public parks and recreational areas, and the Community Development and Recreation Department, which manages recreation programs, community events, and public space development. Park improvements remain a priority in the city's long-range capital planning, projected over the next three to five years alongside road and sewer projects. This continued investment reflects Providence City's commitment to expanding recreational opportunities, fostering community engagement, and enhancing quality of life as the community grows.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 7 — Flourish ================= -->
+    <section class="slide">
+      <div class="half left">
+        <h2 class="slide-title">Five Years of Growth</h2>
+        <div class="visual-area">
+          <iframe class="flourish-frame"
+                  src="https://flo.uri.sh/visualisation/29562204/embed"
+                  title="Five-year budget trends"
+                  sandbox="allow-same-origin allow-forms allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe>
+        </div>
+      </div>
+      <div class="half right">
+        <div class="subtitle">Trends</div>
+        <div class="body-text">
+          <p>Providence City's long-range operating financial plans extend at least two years beyond the current fiscal year, providing projections and strategies for the next three to five years. These plans help guide the City’s decisions on revenue generation, expenditure management, and capital investments, ensuring alignment with the City’s growth and sustainability goals</p>
+          <p>Providence City’s long-range operating financial plans provide a clear and structured approach to managing the City’s finances beyond the current fiscal year. These plans ensure that the City is prepared for future challenges, including infrastructure expansion, service demands, and long-term liabilities, while also aligning with the broader strategic goals of sustainability and community well-being. By planning, Providence City can maintain fiscal health, provide essential services, and achieve its vision for long-term growth and prosperity.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 8 — Flourish (closer) ================= -->
+    <section class="slide">
+      <div class="half left">
+        <h2 class="slide-title">Beyond FY2027</h2>
+        <div class="visual-area">
+          <iframe class="flourish-frame"
+                  src="https://flo.uri.sh/visualisation/29561509/embed"
+                  title="Looking ahead"
+                  sandbox="allow-same-origin allow-forms allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe>
+        </div>
+      </div>
+      <div class="half right">
+        <div class="subtitle">Looking Ahead</div>
+        <div class="body-text">
+          <p>The decisions in this budget set the stage for the years that follow — fiber build-out completion, multi-year capital projects, and reserve targets that protect the city against downturns.</p>
+          <p>Questions or feedback? Reach out through the city office or council meetings to weigh in.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==== To add a slide: copy any content <section> and paste it here. ==== -->
+<!-- -->
+  </div>
+</div>
+
+<nav>
+  <div class="nav-title">Providence City · FY2027 Portfolio</div>
+  <div class="nav-controls">
+    <button class="arrow" id="prev" aria-label="Previous slide">
+      <svg viewBox="0 0 24 24"><polyline points="15 4 7 12 15 20"/></svg>
+    </button>
+    <div class="counter" id="counter">1 / 8</div>
+    <button class="arrow" id="next" aria-label="Next slide">
+      <svg viewBox="0 0 24 24"><polyline points="9 4 17 12 9 20"/></svg>
+    </button>
+  </div>
+</nav>
+
+<script>
+  const track = document.getElementById('track');
+  const slides = track.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const counter = document.getElementById('counter');
+  const nav = document.querySelector('nav');
+
+  let index = 0;
+  const total = slides.length;
+
+  function update() {
+    track.style.transform = `translateX(-${index * 100}%)`;
+    counter.textContent = `${index + 1} / ${total}`;
+    const isFlourish = slides[index].querySelector('.flourish-frame') !== null;
+    nav.style.background = isFlourish ? '#f5f5f5' : '#ffffff';
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === total - 1;
+  }
+
+  prevBtn.addEventListener('click', () => { if (index > 0) { index--; update(); } });
+  nextBtn.addEventListener('click', () => { if (index < total - 1) { index++; update(); } });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' && index > 0) { index--; update(); }
+    if (e.key === 'ArrowRight' && index < total - 1) { index++; update(); }
+  });
+
+  update();
+</script>
+
+</body>
+</html>
